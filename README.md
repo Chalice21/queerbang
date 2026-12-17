@@ -135,7 +135,7 @@ dotnet build .\src\QueErBang\QueErBang.csproj -c Release
 
 - **系统要求**：Windows 10 1809 及以上或 Windows 11，64 位。系统需自带 .NET Framework 4.8（Win10 1903+ 与 Win11 默认自带）；安装包不附带、也不需要单独安装运行库。
 - **防火墙**：客户端只用 UDP 出站访问服务器语音端口（默认 9987），无需入站规则；首次运行时若 Windows 防火墙弹窗，允许即可。
-- **SRV 解析**：填写域名（如 `ccc.ts3.red`）且端口保持 9987 时，程序会先调用 Windows 系统 DNS 接口（`dnsapi.dll` 的 `DnsQuery_W`）查询 `_ts3._udp` SRV 记录，在 VPN、公司 DNS 等环境下同样可靠；查询不到时再尝试 DNS-over-HTTPS（Google / Cloudflare）作为兜底。都失败才回退为直连 `域名:端口`。也可以直接填写 SRV 指向的真实地址和端口（如 `gz35.ts3.red`、`3913`）。
+- **SRV 解析**：填写域名（如 `voice.example.com`）且端口保持 9987 时，程序会先调用 Windows 系统 DNS 接口（`dnsapi.dll` 的 `DnsQuery_W`）查询 `_ts3._udp` SRV 记录，在 VPN、公司 DNS 等环境下同样可靠；查询不到时再尝试 DNS-over-HTTPS（Google / Cloudflare）作为兜底。都失败才回退为直连 `域名:端口`。也可以直接填写 SRV 指向的真实地址和端口（如 `node1.example.net`、`9987`）。
 - **公屏聊天**：连接后在语音页右侧面板显示当前频道公屏消息。输入文字按 Enter 或点击纸飞机按钮发送；发送失败时输入内容会保留并写入日志。切换频道、断开连接或重新连接时会清空本地显示的聊天记录并重新开始接收。面板只在未选中在线用户时显示；点击某个用户查看资料时由资料面板暂时替换，关闭资料面板即回到聊天。
 - **数据目录**：`%AppData%\QueErBang\`
   - `config.json`：设置与常用服务器；服务器密码为 DPAPI（当前 Windows 用户）密文，换 Windows 账户或换机器无法解密，需要重新输入。
@@ -221,7 +221,7 @@ dotnet build .\src\QueErBang\QueErBang.csproj -c Release
 
 ## 7. 实测记录（v1.3.0，2026-12-17）
 
-测试环境：Windows 11 x64，麦克风与扬声器均为 MCHOSE V9 PRO（48000 Hz / 2 声道），测试服务器 `ccc.ts3.red`（SRV 解析 → `gz35.ts3.red:3913`，当时仅有一个频道「雅间」）。
+测试环境：Windows 11 x64，USB 耳机（麦克风与扬声器均为 48000 Hz / 2 声道），测试用 TeamSpeak 3 服务器（通过 SRV 解析连接）。
 
 | 场景 | 结果 |
 | --- | --- |
