@@ -1,0 +1,19 @@
+# 构建产物
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# 本地打包产物（安装包 / 源码压缩包）
+dist/
+
+# 本地运行日志与用户数据（切勿提交）
+*.log
+config.json
+identity.txt
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store

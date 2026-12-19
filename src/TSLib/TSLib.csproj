@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Vendored TSLib 1.1.0 (https://github.com/Splamy/TS3AudioBot, license OSL-3.0).
+    Local changes for 雀儿棒:
+      1. Target netstandard2.0 only so it can be consumed by the .NET Framework 4.8 WPF app.
+      2. Helper/SpanSplitter.cs: removed `in` modifiers that fail to compile on newer C# ref-safety rules.
+      3. Audio/Opus/OpusEncoder.cs + OpusDecoder.cs: replaced native libopus P/Invoke with the
+         pure-managed Concentus codec, removing the libopus.dll dependency entirely.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <RootNamespace>TSLib</RootNamespace>
+    <AssemblyName>TSLib</AssemblyName>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Version>1.1.0</Version>
+    <Authors>Splamy, Flakebi, TSLib Contributors</Authors>
+    <PackageLicenseExpression>OSL-3.0</PackageLicenseExpression>
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="NLog" Version="4.7.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Heijden.Dns.Portable" Version="2.0.19" />
+    <PackageReference Include="Nullable" Version="1.2.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Portable.BouncyCastle" Version="1.8.6.7" />
+    <PackageReference Include="Splamy.Ed25519.Toolkit" Version="1.0.3" />
+    <PackageReference Include="System.IO.Pipelines" Version="4.7.2" />
+    <PackageReference Include="System.Memory" Version="4.5.4" />
+  </ItemGroup>
+</Project>

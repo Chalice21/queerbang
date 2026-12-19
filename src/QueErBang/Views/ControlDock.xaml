@@ -1,0 +1,334 @@
+<UserControl x:Class="QueErBang.Views.ControlDock"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:QueErBang.UI"
+             FontFamily="{StaticResource UiFont}">
+    <Border Style="{StaticResource Card}" Padding="14,8">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- microphone: icon opens the microphone sheet, matching the volume sheet on the right -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="MicToggle" VerticalAlignment="Center" ToolTip="麦克风设置" Click="MicToggle_Click">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource BtnIcon}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMicPopupOpen}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource SurfaceAlt}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <ui:IconView Width="18" Height="18">
+                        <ui:IconView.Style>
+                            <Style TargetType="ui:IconView">
+                                <Setter Property="Kind" Value="mic"/>
+                                <Setter Property="Stroke" Value="{StaticResource Ink2}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MicMuted}" Value="True">
+                                        <Setter Property="Kind" Value="mic-off"/>
+                                        <Setter Property="Stroke" Value="{StaticResource Gray500}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:IconView.Style>
+                    </ui:IconView>
+                </Button>
+                <StackPanel Margin="4,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="麦克风" FontSize="10.5" Foreground="{StaticResource Gray500}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                        <Ellipse Width="5" Height="5" VerticalAlignment="Center" Margin="0,1,5,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource DotActive}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MicMuted}" Value="True">
+                                            <Setter Property="Fill" Value="{StaticResource DotIdle}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding MicStateText}" FontSize="12.5" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MicMuted}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Gray500}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <Border Grid.Column="1" Width="1" Height="32" Background="{StaticResource CardBorder}" Margin="12,0,6,0" VerticalAlignment="Center"/>
+
+            <!-- live input level + transmit hint: entire area is clickable and opens microphone settings -->
+            <Button x:Name="LevelButton" Grid.Column="2" Margin="4,0,8,0" VerticalAlignment="Center"
+                    Click="LevelButton_Click" ToolTip="点击打开麦克风设置" AutomationProperties.Name="输入电平">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource MeterButton}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsTransmitting}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource Selected}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding MicMuted}" Value="True">
+                                <Setter Property="Opacity" Value="0.62"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,1,6,0">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource DotIdle}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsTransmitting}" Value="True">
+                                                <Setter Property="Fill" Value="White"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding MicMuted}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource Gray300}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Grid.Column="0" Text="输入电平" FontSize="10.5" Foreground="{StaticResource Gray500}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding InputLevelText}" FontSize="11" FontFamily="{StaticResource MonoFont}"
+                                   Foreground="{StaticResource Gray600}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ui:LevelMeter Grid.Row="1" Height="12" Margin="0,5,0,0" IsHitTestVisible="False"
+                                   Value="{Binding InputLevel, Mode=OneWay}" Peak="{Binding PeakLevel, Mode=OneWay}"
+                                   Threshold="{Binding VadThresholdMark, Mode=OneWay}" IsActive="{Binding IsTransmitting, Mode=OneWay}"/>
+                    <TextBlock Grid.Row="2" Text="{Binding TransmitHint}" FontSize="11" Margin="0,5,0,0"
+                               TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource Gray500}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsTransmitting}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Button>
+
+            <!-- hold-to-talk remains a direct action while push-to-talk is the active mode -->
+            <Button Grid.Column="3" Style="{StaticResource BtnPrimary}" Height="36" Padding="14,0" Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    PreviewMouseLeftButtonDown="PttHold_Down" PreviewMouseLeftButtonUp="PttHold_Up"
+                    MouseLeave="PttHold_Leave" LostMouseCapture="PttHold_Leave"
+                    Visibility="{Binding IsPttMode, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:IconView Kind="mic" Width="15" Height="15" Stroke="{StaticResource AccentText}" VerticalAlignment="Center"/>
+                    <TextBlock Text="按住说话" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <!-- volume sheet trigger -->
+            <Button x:Name="VolumeToggle" Grid.Column="4" VerticalAlignment="Center" ToolTip="音量设置" Click="VolumeToggle_Click">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource BtnIcon}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsVolumePopupOpen}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource SurfaceAlt}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <ui:IconView Width="18" Height="18">
+                    <ui:IconView.Style>
+                        <Style TargetType="ui:IconView">
+                            <Setter Property="Kind" Value="speaker"/>
+                            <Setter Property="Stroke" Value="{StaticResource Ink2}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding OutputMuted}" Value="True">
+                                    <Setter Property="Kind" Value="speaker-off"/>
+                                    <Setter Property="Stroke" Value="{StaticResource Gray500}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:IconView.Style>
+                </ui:IconView>
+            </Button>
+
+            <!-- settings page -->
+            <Button Grid.Column="5" Style="{StaticResource BtnIcon}" Width="36" Height="36" Margin="2,0,0,0"
+                    VerticalAlignment="Center" Click="OpenSettings_Click" ToolTip="设置">
+                <ui:IconView Kind="settings" Width="18" Height="18" Stroke="{StaticResource Ink2}"/>
+            </Button>
+
+            <!-- ================================================== microphone popover -->
+            <Popup x:Name="MicPopup" PlacementTarget="{Binding ElementName=MicToggle}" Placement="Top"
+                   HorizontalOffset="-4" VerticalOffset="-8" StaysOpen="True" AllowsTransparency="True"
+                   PopupAnimation="Fade" IsOpen="{Binding IsMicPopupOpen, Mode=TwoWay}">
+                <Border Style="{StaticResource PopupCard}" Width="308" Margin="0,0,14,12" PreviewKeyDown="PopupCard_PreviewKeyDown">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:IconView Kind="mic" Width="16" Height="16" Stroke="{StaticResource Gray500}" VerticalAlignment="Center"/>
+                                <TextBlock Text="麦克风" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding MicStateText}" FontSize="11.5" Foreground="{StaticResource Gray500}"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <CheckBox Style="{StaticResource CheckStyle}" Content="开启麦克风" Margin="0,14,0,0"
+                                  IsChecked="{Binding IsMicEnabled, Mode=TwoWay}"/>
+
+                        <Grid Margin="0,13,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="输入电平" FontSize="11.5" Foreground="{StaticResource Gray500}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding InputLevelText}" FontSize="11.5" FontFamily="{StaticResource MonoFont}"
+                                       Foreground="{StaticResource Gray500}"/>
+                        </Grid>
+                        <ui:LevelMeter Height="12" Margin="0,7,0,0" IsHitTestVisible="False"
+                                          Value="{Binding InputLevel, Mode=OneWay}" Peak="{Binding PeakLevel, Mode=OneWay}"
+                                          Threshold="{Binding VadThresholdMark, Mode=OneWay}" IsActive="{Binding IsTransmitting, Mode=OneWay}"/>
+
+                        <Grid Margin="0,13,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="麦克风增益" FontSize="11.5" Foreground="{StaticResource Gray500}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding MicGainText}" FontSize="11.5" FontFamily="{StaticResource MonoFont}"
+                                       Foreground="{StaticResource Gray600}"/>
+                        </Grid>
+                        <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="200" Margin="0,6,0,0"
+                                Value="{Binding MicGain, Mode=TwoWay}" IsMoveToPointEnabled="True"/>
+
+                        <CheckBox Style="{StaticResource CheckStyle}" Content="AI 降噪（RNNoise）" Margin="0,12,0,0"
+                                  IsChecked="{Binding NoiseSuppression, Mode=TwoWay}"/>
+
+                        <Border Height="1" Background="{StaticResource CardBorder}" Margin="0,14,0,12"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="发言方式" FontSize="11.5" Foreground="{StaticResource Gray500}"
+                                       VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Background="{StaticResource Chip}" CornerRadius="9" Padding="2" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource SegRadio}" GroupName="DockVoiceMode" Content="按键说话" Height="26"
+                                                 Padding="9,0" FontSize="11.5" IsChecked="{Binding IsPttMode, Mode=OneWay}" Click="ModePtt_Click"/>
+                                    <RadioButton Style="{StaticResource SegRadio}" GroupName="DockVoiceMode" Content="语音激活" Height="26"
+                                                 Padding="9,0" FontSize="11.5" IsChecked="{Binding IsPttMode, Mode=OneWay, Converter={StaticResource InverseBool}}" Click="ModeVad_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Margin="0,11,0,0"
+                                    Visibility="{Binding IsPttMode, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="语音激活阈值" FontSize="11.5" Foreground="{StaticResource Gray500}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding VadThresholdText}" FontSize="11.5" FontFamily="{StaticResource MonoFont}"
+                                           Foreground="{StaticResource Gray600}"/>
+                            </Grid>
+                            <Slider Style="{StaticResource SliderStyle}" Minimum="-70" Maximum="-15" Margin="0,6,0,0"
+                                    Value="{Binding VadThreshold, Mode=TwoWay}" IsMoveToPointEnabled="True"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding TransmitHint}" FontSize="11" Foreground="{StaticResource Gray500}"
+                                   TextWrapping="Wrap" Margin="0,10,0,0"/>
+
+                        <Button Style="{StaticResource BtnGhost}" Height="28" Padding="9,0" FontSize="11.5" HorizontalAlignment="Left"
+                                Margin="-9,10,0,0" Click="OpenAudioSettings_Click" Content="打开音频设置"/>
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <!-- ================================================== volume popover -->
+            <Popup x:Name="VolumePopup" PlacementTarget="{Binding ElementName=VolumeToggle}" Placement="Top"
+                   HorizontalOffset="-238" VerticalOffset="-8" StaysOpen="True" AllowsTransparency="True"
+                   PopupAnimation="Fade" IsOpen="{Binding IsVolumePopupOpen, Mode=TwoWay}">
+                <Border Style="{StaticResource PopupCard}" Width="308" Margin="0,0,14,12" PreviewKeyDown="PopupCard_PreviewKeyDown">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:IconView Kind="speaker" Width="16" Height="16" Stroke="{StaticResource Gray500}" VerticalAlignment="Center"/>
+                                <TextBlock Text="音量" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding OutputStateText}" FontSize="11.5" Foreground="{StaticResource Gray500}"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <TextBlock Text="输出设备" FontSize="11" Foreground="{StaticResource Gray500}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding SelectedOutputDevice.Name, TargetNullValue=系统默认设备}" FontSize="11"
+                                       Foreground="{StaticResource Gray600}" Margin="8,0,0,0" MaxWidth="190"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       ToolTip="{Binding SelectedOutputDevice.Name, TargetNullValue=系统默认设备}"/>
+                        </StackPanel>
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="输出音量" FontSize="11.5" Foreground="{StaticResource Gray500}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding OutputVolumeText}" FontSize="11.5" FontFamily="{StaticResource MonoFont}"
+                                       Foreground="{StaticResource Gray600}"/>
+                        </Grid>
+                        <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="100" Margin="0,6,0,0"
+                                Value="{Binding OutputVolume, Mode=TwoWay}" IsMoveToPointEnabled="True"/>
+
+                        <CheckBox Style="{StaticResource CheckStyle}" Content="静音扬声器" Margin="0,12,0,0"
+                                  IsChecked="{Binding OutputMuted, Mode=TwoWay}"/>
+
+                        <TextBlock Text="麦克风增益与降噪在麦克风弹层或设置中调整。" FontSize="10.5" Foreground="{StaticResource Gray500}"
+                                   TextWrapping="Wrap" Margin="0,13,0,0"/>
+
+                        <Button Style="{StaticResource BtnGhost}" Height="28" Padding="9,0" FontSize="11.5" HorizontalAlignment="Left"
+                                Margin="-9,8,0,0" Click="OpenAudioSettings_Click" Content="打开音频设置"/>
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
+    </Border>
+</UserControl>

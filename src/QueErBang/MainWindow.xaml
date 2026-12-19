@@ -1,0 +1,184 @@
+<Window x:Class="QueErBang.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:QueErBang.UI"
+        xmlns:views="clr-namespace:QueErBang.Views"
+        Title="雀儿棒"
+        Width="1200" Height="760"
+        MinWidth="1000" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CanvasBrush}"
+        Foreground="{StaticResource Ink}"
+        FontFamily="{StaticResource UiFont}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Deactivated="Window_Deactivated">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="212"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <!-- subtle grayscale ambience: gives the canvas depth without introducing any color -->
+        <Rectangle Grid.ColumnSpan="2" Fill="{StaticResource AmbientGlow}" IsHitTestVisible="False"/>
+
+        <!-- ====================================================== sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <Grid Margin="14,22,14,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- brand -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,0,0,24">
+                    <Border Width="36" Height="36" Background="{StaticResource AccentFill}" CornerRadius="11">
+                        <ui:IconView Kind="mic" Stroke="{StaticResource AccentText}" Width="19" Height="19"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="雀儿棒" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
+                        <TextBlock Text="VOICE CLIENT" Foreground="{StaticResource SidebarTextDim}" FontSize="9" Margin="1,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- navigation -->
+                <StackPanel Grid.Row="1">
+                    <RadioButton x:Name="NavVoice" Style="{StaticResource NavItem}" GroupName="Nav" Tag="0"
+                                 IsChecked="{Binding IsVoicePage, Mode=OneWay}" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:IconView Kind="mic" Width="18" Height="18"
+                                         Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <TextBlock Text="语音" Margin="12,0,0,0" FontSize="14"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavServers" Style="{StaticResource NavItem}" GroupName="Nav" Tag="1"
+                                 IsChecked="{Binding IsServersPage, Mode=OneWay}" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:IconView Kind="server" Width="18" Height="18"
+                                         Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <TextBlock Text="服务器" Margin="12,0,0,0" FontSize="14"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" GroupName="Nav" Tag="2"
+                                 IsChecked="{Binding IsSettingsPage, Mode=OneWay}" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:IconView Kind="settings" Width="18" Height="18"
+                                         Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <TextBlock Text="设置" Margin="12,0,0,0" FontSize="14"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+
+                <!-- connection status card -->
+                <Border Grid.Row="3" Background="{StaticResource PanelDeep}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="13" Padding="14,13">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource DotIdle}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsConnecting}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource DotActive}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                <Setter Property="Fill" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding ConnStatusText}" Foreground="White" FontSize="12.5" FontWeight="SemiBold"
+                                       Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ConnStatusDetail}" Foreground="{StaticResource SidebarTextMid}" FontSize="10.5" Margin="15,4,0,0"
+                                   TextTrimming="CharacterEllipsis" MaxHeight="30" TextWrapping="Wrap"/>
+                        <Border Height="1" Background="{StaticResource PanelBorder}" Margin="0,11,0,7"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="雀儿棒 v1.6.1" Foreground="{StaticResource SidebarTextFaint}" FontSize="10" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource BtnGhost}" Content="退出程序" Padding="6,2"
+                                    FontSize="10.5" Foreground="{StaticResource SidebarTextMid}" ToolTip="断开服务器并完全退出（点击窗口关闭按钮只会收起到托盘）"
+                                    Click="ExitApp_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ====================================================== pages -->
+        <Grid Grid.Column="1">
+            <views:VoiceView Visibility="{Binding IsVoicePage, Converter={StaticResource BoolToVis}}"/>
+            <views:ServersView Visibility="{Binding IsServersPage, Converter={StaticResource BoolToVis}}"/>
+            <views:SettingsView Visibility="{Binding IsSettingsPage, Converter={StaticResource BoolToVis}}"/>
+        </Grid>
+
+        <!-- ====================================================== channel password overlay -->
+        <Grid Grid.ColumnSpan="2" Background="{StaticResource Overlay}" Panel.ZIndex="55"
+              Visibility="{Binding IsChannelPasswordOpen, Converter={StaticResource BoolToVis}}">
+            <Border Width="410" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="18" Padding="26"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource Hover}" HorizontalAlignment="Left">
+                        <ui:IconView Kind="lock" Width="19" Height="19" Stroke="{StaticResource Ink}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="进入加密频道" FontSize="17" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                    <TextBlock FontSize="13" Foreground="{StaticResource Gray600}" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0">
+                        <Run Text="频道“"/><Run Text="{Binding ChannelPasswordTargetName, Mode=OneWay}"/><Run Text="”已设置密码，请输入频道密码。"/>
+                    </TextBlock>
+                    <PasswordBox x:Name="ChannelPwBox" Style="{StaticResource PasswordBoxStyle}" Margin="0,16,0,0"
+                                 IsEnabled="{Binding CanConfirmChannelPassword}"
+                                 ui:PasswordBoxHelper.BindPassword="True"
+                                 ui:PasswordBoxHelper.BoundPassword="{Binding ChannelPasswordText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 KeyDown="ChannelPwBox_KeyDown"/>
+                    <Border Background="{StaticResource Bubble}" CornerRadius="10" Padding="11,9" Margin="0,12,0,0"
+                            Visibility="{Binding HasChannelPasswordError, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding ChannelPasswordError}" FontSize="12" Foreground="{StaticResource Gray900}" TextWrapping="Wrap"/>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                        <Button Content="取消" Style="{StaticResource BtnSecondary}" MinWidth="84"
+                                IsEnabled="{Binding CanCancelChannelPassword}" Click="CancelChannelPassword_Click"/>
+                        <Button Content="{Binding ConfirmChannelPasswordText}" Style="{StaticResource BtnPrimary}" MinWidth="96" Height="38" Margin="10,0,0,0"
+                                IsEnabled="{Binding CanConfirmChannelPassword}" Click="ConfirmChannelPassword_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ====================================================== confirm overlay -->
+        <Grid Grid.ColumnSpan="2" Background="{StaticResource Overlay}" Panel.ZIndex="60"
+              Visibility="{Binding IsConfirmOpen, Converter={StaticResource BoolToVis}}">
+            <Border Width="410" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="18" Padding="26"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource Hover}" HorizontalAlignment="Left">
+                        <ui:IconView Kind="info" Width="20" Height="20" Stroke="{StaticResource Ink}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding ConfirmTitle}" FontSize="17" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                    <TextBlock Text="{Binding ConfirmMessage}" FontSize="13" Foreground="{StaticResource Gray600}"
+                               TextWrapping="Wrap" LineHeight="21" Margin="0,9,0,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                        <Button Content="取消" Style="{StaticResource BtnSecondary}" MinWidth="84" Click="ConfirmCancel_Click"/>
+                        <Button Content="{Binding ConfirmOkText}" Style="{StaticResource BtnPrimary}" MinWidth="92" Height="38"
+                                Margin="10,0,0,0" Click="ConfirmAccept_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
+

@@ -1,0 +1,344 @@
+<UserControl x:Class="QueErBang.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:QueErBang.UI"
+             FontFamily="{StaticResource UiFont}">
+    <Grid Margin="24,20,24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- header -->
+        <Grid Grid.Row="0" Margin="2,0,2,0">
+            <StackPanel>
+                <TextBlock Text="设置" FontSize="24" FontWeight="SemiBold"/>
+                <TextBlock Text="音频设备、语音模式与按键设置，修改后自动保存。" FontSize="12.5"
+                           Foreground="{StaticResource Gray500}" Margin="0,6,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <ui:IconView Kind="check" Width="13" Height="13" Stroke="{StaticResource Gray400}" VerticalAlignment="Center"/>
+                <TextBlock Text="自动保存" FontSize="11.5" Foreground="{StaticResource Gray500}" Margin="6,0,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- sub navigation: one section at a time instead of a long scroll page -->
+        <Border Grid.Row="1" Background="{StaticResource Chip}" CornerRadius="11" Padding="3" HorizontalAlignment="Left"
+                Margin="2,18,2,18">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Style="{StaticResource SegRadio}" GroupName="SettingsSection" Tag="0" Content="音频设备"
+                             IsChecked="{Binding IsSettingsAudio, Mode=OneWay}" Click="Section_Click"/>
+                <RadioButton Style="{StaticResource SegRadio}" GroupName="SettingsSection" Tag="1" Content="语音与热键"
+                             IsChecked="{Binding IsSettingsVoice, Mode=OneWay}" Click="Section_Click"/>
+                <RadioButton Style="{StaticResource SegRadio}" GroupName="SettingsSection" Tag="2" Content="常规"
+                             IsChecked="{Binding IsSettingsGeneral, Mode=OneWay}" Click="Section_Click"/>
+                <RadioButton Style="{StaticResource SegRadio}" GroupName="SettingsSection" Tag="3" Content="关于"
+                             IsChecked="{Binding IsSettingsAbout, Mode=OneWay}" Click="Section_Click"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+
+                <!-- ================================================ audio -->
+                <StackPanel Visibility="{Binding IsSettingsAudio, Converter={StaticResource BoolToVis}}">
+                    <!-- device selection and microphone test merged into one card -->
+                    <Border Style="{StaticResource Card}" Padding="24,20,24,22">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="输入设备与测试" FontSize="15" FontWeight="SemiBold"/>
+                                    <TextBlock Text="用于采集语音；未连接服务器时也可以先测试麦克风和降噪效果" Style="{StaticResource Caption}"
+                                               Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Style="{StaticResource BtnGhost}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Click="RefreshDevices_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:IconView Kind="refresh" Width="13" Height="13" Stroke="{StaticResource Gray500}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="刷新设备" Margin="7,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="麦克风输入设备" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource ComboStyle}" ItemsSource="{Binding InputDevices}"
+                                      SelectedItem="{Binding SelectedInputDevice, Mode=TwoWay}" DisplayMemberPath="Name"/>
+                            <TextBlock Text="切换设备会在连接中即时重启音频采集" Style="{StaticResource Caption}" Margin="1,6,0,0"/>
+
+                            <!-- microphone test row -->
+                            <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,16,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
+                                        <TextBlock Text="测试麦克风" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="观察电平变化，确认输入设备与增益是否正常" Style="{StaticResource Caption}"
+                                                   Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                                        <ui:LevelMeter Width="132" Height="11" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                      Value="{Binding InputLevel, Mode=OneWay}" Peak="{Binding PeakLevel, Mode=OneWay}"
+                                                      Threshold="{Binding VadThresholdMark, Mode=OneWay}" IsActive="{Binding IsTransmitting, Mode=OneWay}"/>
+                                        <TextBlock Text="{Binding InputLevelText}" FontSize="12" FontWeight="SemiBold" Width="48"
+                                                   TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Gray900}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource BtnSecondary}" Height="34" MinWidth="92"
+                                                Content="{Binding MicTestButtonText}" Click="ToggleMicTest_Click"
+                                                IsEnabled="{Binding CanTestMic}"/>
+                                        <TextBlock Text="已连接，请在主界面测试" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                                                   Margin="9,0,0,0" Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- RNNoise noise suppression -->
+                            <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,16,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="AI 降噪（RNNoise）" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="开源神经网络降噪，过滤键盘、风扇、电流声等背景噪声；关闭后发送原始麦克风声音。修改后即时生效，无需重连。"
+                                                   Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" Style="{StaticResource CheckStyle}" Content="开启降噪" VerticalAlignment="Center"
+                                              Margin="18,0,0,0" IsChecked="{Binding NoiseSuppression, Mode=TwoWay}"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- output device + volume sliders -->
+                    <Border Style="{StaticResource Card}" Padding="24,20,24,22" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="输出与音量" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                            <TextBlock Text="扬声器输出设备" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource ComboStyle}" ItemsSource="{Binding OutputDevices}"
+                                      SelectedItem="{Binding SelectedOutputDevice, Mode=TwoWay}" DisplayMemberPath="Name"/>
+                            <TextBlock Text="用于播放频道内其他用户的语音" Style="{StaticResource Caption}" Margin="1,6,0,0"/>
+
+                            <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,16,0,0">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <TextBlock Text="麦克风增益" Style="{StaticResource Caption}" FontSize="12"/>
+                                        <TextBlock Text="{Binding MicGainText}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                                   FontFamily="{StaticResource MonoFont}"/>
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="200" Value="{Binding MicGain, Mode=TwoWay}"
+                                            SmallChange="5" LargeChange="10"/>
+                                    <TextBlock Text="0% 为静音，100% 为原始音量，最高 200%" Style="{StaticResource Caption}" Margin="0,5,0,0"/>
+
+                                    <Grid Margin="0,16,0,6">
+                                        <TextBlock Text="输出音量" Style="{StaticResource Caption}" FontSize="12"/>
+                                        <TextBlock Text="{Binding OutputVolumeText}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                                   FontFamily="{StaticResource MonoFont}"/>
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}" Minimum="0" Maximum="100" Value="{Binding OutputVolume, Mode=TwoWay}"
+                                            SmallChange="5" LargeChange="10"/>
+                                    <TextBlock Text="调节扬声器播放其他用户语音时的音量；主界面音量图标中也可以快速调整" Style="{StaticResource Caption}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ================================================ voice & hotkeys -->
+                <StackPanel Visibility="{Binding IsSettingsVoice, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource Card}" Padding="24,20,24,22">
+                        <StackPanel>
+                            <TextBlock Text="发言方式" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{StaticResource Chip}" CornerRadius="10" Padding="3">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegRadio}" GroupName="SettingsMode" Content="按键说话"
+                                                     IsChecked="{Binding IsPttMode, Mode=OneWay}" Click="ModePtt_Click"/>
+                                        <RadioButton Style="{StaticResource SegRadio}" GroupName="SettingsMode" Content="语音激活"
+                                                     IsChecked="{Binding IsVadMode, Mode=OneWay}" Click="ModeVad_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="按键说话：按住热键时发言；语音激活：检测到人声自动发言" Style="{StaticResource Caption}"
+                                           VerticalAlignment="Center" Margin="13,0,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,16,0,0"
+                                    Visibility="{Binding IsVadMode, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="触发阈值" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Minimum="-60" Maximum="-10"
+                                                Value="{Binding VadThreshold, Mode=TwoWay}" SmallChange="1" LargeChange="3" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding VadThresholdText}" FontSize="12" FontWeight="SemiBold"
+                                                   FontFamily="{StaticResource MonoFont}" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock Text="环境越安静可把阈值设得越低（如 -50 dB）；嘈杂环境建议调高一些以避免误触发。" Style="{StaticResource Caption}"
+                                               Margin="120,6,0,0" TextWrapping="Wrap"/>
+
+                                    <Grid Margin="0,16,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="保持时长" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Slider Grid.Column="1" Style="{StaticResource SliderStyle}" Minimum="200" Maximum="1200"
+                                                Value="{Binding VadHoldMs, Mode=TwoWay}" SmallChange="20" LargeChange="50" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding VadHoldText}" FontSize="12" FontWeight="SemiBold"
+                                                   FontFamily="{StaticResource MonoFont}" Width="58" TextAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock Text="停止说话后继续保持发射的时间，避免句尾被截断。" Style="{StaticResource Caption}"
+                                               Margin="120,6,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Padding="24,20,24,22" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="热键" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="点击“录制新热键”后直接按下组合键；Esc 取消录制，切换窗口时也会自动取消。" Style="{StaticResource Caption}"
+                                       Margin="0,5,0,0" TextWrapping="Wrap"/>
+
+                            <!-- PTT hotkey row -->
+                            <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,16,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="按键说话热键" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding HotkeyHint}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyCap}" MinWidth="84">
+                                            <TextBlock Text="{Binding PttDisplay}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        </Border>
+                                        <Button Style="{StaticResource BtnSecondary}" Content="录制新热键" Height="34" Margin="10,0,0,0"
+                                                Click="BeginHotkeyCapture_Click"
+                                                Visibility="{Binding IsCapturingHotkey, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                        <Button Style="{StaticResource BtnPrimary}" Content="取消录制" Height="34" Margin="10,0,0,0"
+                                                Click="CancelHotkeyCapture_Click"
+                                                Visibility="{Binding IsCapturingHotkey, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{Binding HotkeyCapturePrompt}" FontSize="12" Foreground="{StaticResource Gray600}"
+                                                   VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- global mute hotkey row -->
+                            <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,16,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="全局静音热键" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding MuteHotkeyHint}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyCap}" MinWidth="84">
+                                            <TextBlock Text="{Binding MuteDisplay}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        </Border>
+                                        <Button Style="{StaticResource BtnSecondary}" Content="录制新热键" Height="34" Margin="10,0,0,0"
+                                                Click="BeginMuteHotkeyCapture_Click"
+                                                Visibility="{Binding IsCapturingMuteHotkey, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                        <Button Style="{StaticResource BtnPrimary}" Content="取消录制" Height="34" Margin="10,0,0,0"
+                                                Click="CancelHotkeyCapture_Click"
+                                                Visibility="{Binding IsCapturingMuteHotkey, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{Binding MuteHotkeyCapturePrompt}" FontSize="12" Foreground="{StaticResource Gray600}"
+                                                   VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Background="{StaticResource Bubble}" CornerRadius="10" Padding="11,9" Margin="0,14,0,0"
+                                    Visibility="{Binding HasHotkeyNotice, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:IconView Kind="info" Width="14" Height="14" Stroke="{StaticResource Gray600}" VerticalAlignment="Top" Margin="0,2,8,0"/>
+                                    <TextBlock Text="{Binding HotkeyNotice}" FontSize="12" Foreground="{StaticResource Gray900}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ================================================ general -->
+                <StackPanel Visibility="{Binding IsSettingsGeneral, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource Card}" Padding="24,20,24,22">
+                        <StackPanel>
+                            <TextBlock Text="常规" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                            <TextBlock Text="默认昵称" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Style="{StaticResource TextBoxStyle}" Width="300" HorizontalAlignment="Left" MaxLength="30"
+                                     Text="{Binding DefaultNickname, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="连接时昵称留空则使用此昵称" Style="{StaticResource Caption}" Margin="1,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Bubble}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1"
+                            CornerRadius="12" Padding="14,11" Margin="0,14,0,0">
+                        <TextBlock Text="窗口大小、窗口位置、频道栏与聊天栏的折叠状态会自动记住；下次启动时会检查窗口是否仍在可见屏幕内。"
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- ================================================ about -->
+                <StackPanel Visibility="{Binding IsSettingsAbout, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource Card}" Padding="24,20,24,22">
+                        <StackPanel>
+                            <TextBlock Text="关于雀儿棒" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="12" Background="{StaticResource AccentFill}">
+                                    <ui:IconView Kind="mic" Width="21" Height="21" Stroke="{StaticResource AccentText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="雀儿棒" FontSize="15" FontWeight="SemiBold"/>
+                                    <TextBlock Text="版本 1.6.1 · TeamSpeak 3 桌面语音客户端" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="协议与音频基于开源库 TSLib（OSL-3.0）与 Concentus（BSD）；音频设备采集与播放使用 NAudio（MIT）；AI 降噪使用 RNNoise（BSD-3-Clause）及 RNNoise.NET 封装（MIT）。本软件为独立客户端，与 TeamSpeak Systems GmbH 无关联。"
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="19" Margin="0,15,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Padding="24,20,24,22" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="数据与诊断" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Style="{StaticResource BtnSecondary}" Content="打开数据目录" Height="32" Padding="12,0"
+                                        Click="OpenDataFolder_Click"/>
+                                <Button Grid.Column="1" Style="{StaticResource BtnSecondary}" Content="导出诊断包" Height="32" Padding="12,0" Margin="8,0,0,0"
+                                        Click="ExportDiagnostics_Click"/>
+                                <TextBlock Grid.Column="2" Text="%AppData%\QueErBang" Style="{StaticResource Caption}"
+                                           VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                            <TextBlock Text="诊断包只包含日志和环境信息，不含服务器密码、聊天记录或本机身份文件；日志中可能含有服务器地址与昵称，分享前请留意。"
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

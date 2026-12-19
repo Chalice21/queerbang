@@ -1,9 +1,9 @@
 ﻿; 雀儿棒 Windows 安装脚本（Inno Setup 6.3+）
 ; 编译：ISCC.exe installer\QueErBang.iss
-; 输出：dist\雀儿棒-Setup-1.3.0.exe
+; 输出：dist\雀儿棒-Setup-1.6.1.exe
 
 #define MyAppName "雀儿棒"
-#define MyAppVersion "1.3.0"
+#define MyAppVersion "1.6.1"
 #define MyAppPublisher "QueErBang"
 #define MyAppExeName "QueErBang.exe"
 #define BuildDir "..\src\QueErBang\bin\Release\net48"
@@ -17,13 +17,13 @@ AppPublisher={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} 安装程序
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
-VersionInfoVersion=1.3.0.0
+VersionInfoVersion=1.6.1.0
 DefaultDirName={autopf}\QueErBang
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=雀儿棒-Setup-1.3.0
+OutputBaseFilename=雀儿棒-Setup-1.6.1
 SetupIconFile=..\src\QueErBang\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -32,7 +32,7 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-MinVersion=10.0.17763
+MinVersion=10.0.18362
 DisableWelcomePage=no
 SetupLogging=yes
 
@@ -58,4 +58,29 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function HasDotNet48(): Boolean;
+var
+  Release: Cardinal;
+begin
+  Result := RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', Release)
+            and (Release >= 528040);
+end;
+
+function InitializeSetup(): Boolean;
+var
+  ErrorCode: Integer;
+begin
+  Result := True;
+  if not HasDotNet48() then
+  begin
+    if MsgBox('雀儿棒需要 .NET Framework 4.8 或更高版本。' + #13#10 + #13#10 +
+              'Windows 10 1903 及更高版本与 Windows 11 已内置该运行库；当前系统未检测到它。' + #13#10 +
+              '点击“确定”打开微软官方下载页，安装后请重新运行本安装包。',
+              mbError, MB_OKCANCEL) = IDOK then
+      ShellExec('open', 'https://dotnet.microsoft.com/download/dotnet-framework/net48', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
+    Result := False;
+  end;
+end;
 
